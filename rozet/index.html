@@ -86,9 +86,24 @@ textarea{width:100%;min-height:60px;border:1.5px solid var(--line);border-radius
 #msg{min-height:1.5em;font-size:14px;margin:10px 0 0}
 ul.tips{margin:0;padding-left:1.1em;font-size:15px}ul.tips li{margin:4px 0}
 .empty{color:var(--mute);font-size:15px;margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg)}
+.nav{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center;margin-top:10px}.nav b{text-align:center;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <section>
   <div class="panel" id="lp"></div>
+  <div class="panel">
+    <div class="ph"><h2>Toplu isim</h2></div>
+    <label class="chk"><input type="checkbox" id="bt_on"> Listeden çoklu rozet üret</label>
+    <div id="btBox" hidden>
+      <textarea id="bt_names" aria-label="İsim listesi" placeholder="Her satıra bir isim&#10;İki satırlı isim için: Deniz İhsan / Kaynan"></textarea>
+      <div class="crow"><label class="lab" for="bt_el">Değişecek yazı</label><select id="bt_el"></select></div>
+      <label class="chk"><input type="checkbox" id="bt_fit" checked> Uzun isimleri sığacak kadar küçült</label>
+      <div class="row"><label>Tabla</label><div class="seg" id="bt_plate"><button data-v="256">256 mm · P1S/X1/A1</button><button data-v="180">180 mm · A1 mini</button></div></div>
+      <div class="nav"><button id="bt_prev" aria-label="Önceki isim">◀</button><b id="bt_pos">–</b><button id="bt_next" aria-label="Sonraki isim">▶</button></div>
+      <p class="hint" id="bt_info"></p>
+    </div>
+  </div>
   <div class="panel">
     <div class="ph"><h2>AMS renkleri</h2></div>
     <p class="hint" style="margin:0 0 10px">Numaralar AMS yuvalarına denk gelir. Renkler sadece önizleme içindir.</p>
@@ -104,6 +119,17 @@ ul.tips{margin:0;padding-left:1.1em;font-size:15px}ul.tips li{margin:4px 0}
     <div class="row"><label for="b_bn">Kenar şeridi (mm)</label><input id="b_b" type="range" min="0" max="5" step="0.1" aria-label="Kenar şeridi"><input id="b_bn" class="num" inputmode="decimal"></div>
     <div class="crow"><span class="lab">Taban rengi</span><div class="sw" id="baseSw"></div></div>
     <div class="crow"><span class="lab">Kenar rengi</span><div class="sw" id="brdSw"></div></div>
+    <div class="row"><label>Arka yuva</label><div class="seg" id="pk"><button data-v="none">Yok</button><button data-v="mag">Mıknatıs</button><button data-v="tape">Bant</button></div></div>
+    <div id="pkMag" hidden>
+      <div class="row"><label for="p_nn">Mıknatıs adedi</label><input id="p_n" type="range" min="1" max="4" step="1" aria-label="Mıknatıs adedi"><input id="p_nn" class="num" inputmode="decimal"></div>
+      <div class="row"><label for="p_dn">Mıknatıs çapı (mm)</label><input id="p_d" type="range" min="3" max="30" step="0.5" aria-label="Mıknatıs çapı"><input id="p_dn" class="num" inputmode="decimal"></div>
+      <div class="row"><label for="p_depn">Mıknatıs kalınlığı (mm)</label><input id="p_dep" type="range" min="0.5" max="5" step="0.1" aria-label="Mıknatıs kalınlığı"><input id="p_depn" class="num" inputmode="decimal"></div>
+    </div>
+    <div id="pkTape" hidden>
+      <div class="row"><label for="p_marn">Kenar payı (mm)</label><input id="p_mar" type="range" min="1" max="15" step="0.5" aria-label="Kenar payı"><input id="p_marn" class="num" inputmode="decimal"></div>
+      <div class="row"><label for="p_tdepn">Bant kalınlığı (mm)</label><input id="p_tdep" type="range" min="0.2" max="3" step="0.1" aria-label="Bant kalınlığı"><input id="p_tdepn" class="num" inputmode="decimal"></div>
+    </div>
+    <p class="hint" id="pkHint"></p>
   </div>
   <div class="panel">
     <div class="ph"><h2>Çıktı</h2></div>
@@ -118,8 +144,9 @@ ul.tips{margin:0;padding-left:1.1em;font-size:15px}ul.tips li{margin:4px 0}
   <div class="panel">
     <div class="ph"><h2>Bambu Studio'da</h2></div>
     <ul class="tips">
-      <li>3MF'i aç; tek nesne, içinde “Renk 1…4” adlı parçalar gelir.</li>
-      <li>Soldaki listede her parçayı seçip klavyeden numarasına bas (Renk 2 → 2). Filament sütunundan da seçebilirsin.</li>
+      <li>3MF'i aç. “Geometri yüklenecek” uyarısı çıkarsa Tamam de. Parçalar “Renk 1…4” adıyla, renk numaraları atanmış gelir.</li>
+      <li>Renkler atanmamış gelirse: Nesneler sekmesinde her parçayı seçip klavyeden numarasına bas (Renk 2 → 2).</li>
+      <li>Önce filament listesini AMS'den senkronize et ki 4 numara da tanımlı olsun.</li>
       <li>Renk değişimi sadece kabartma katmanlarında olur; kabartmayı 0,6 mm tutmak hem hızlı hem az atık demek.</li>
       <li>İnce yazılarda harf kalınlığı 0,8 mm'nin altına düşmesin; küçük isimlerde kalın yazı tipi seç.</li>
     </ul>
@@ -276,7 +303,8 @@ function bboxOf(p) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinit
 function pip(x, y, p) { let ins = false; const n = p.length / 2; for (let i = 0, j = n - 1; i < n; j = i++) { const xi = p[2 * i], yi = p[2 * i + 1], xj = p[2 * j], yj = p[2 * j + 1]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
 
 // mask -> triangles (Float32Array, 9 floats per tri) in mm
-function buildMesh(m, W, H, ppm, thick, mirror, earcut, org) {
+function buildMesh(m, W, H, ppm, thick, mirror, earcut, org, pocket) {
+  // pocket>0: holes are blind pockets from the bottom, pocket mm deep (solid above them)
   const raw = traceLoops(m, W, H);
   const outers = [], holes = [];
   const sx = mirror ? -1 : 1;
@@ -309,21 +337,31 @@ function buildMesh(m, W, H, ppm, thick, mirror, earcut, org) {
   if (org) { minx = org[0]; miny = org[1]; }
   const T = [];
   const push = (ax, ay, az, bx, by, bz, cx, cy, cz) => T.push(ax - minx, ay - miny, az, bx - minx, by - miny, bz, cx - minx, cy - miny, cz);
-  const wall = p => { const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, px = p[2 * i], py = p[2 * i + 1], qx = p[2 * j], qy = p[2 * j + 1]; push(px, py, 0, qx, qy, 0, qx, qy, thick); push(px, py, 0, qx, qy, thick, px, py, thick); } };
+  const wall = (p, top) => { const n = p.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n, px = p[2 * i], py = p[2 * i + 1], qx = p[2 * j], qy = p[2 * j + 1]; push(px, py, 0, qx, qy, 0, qx, qy, top); push(px, py, 0, qx, qy, top, px, py, top); } };
+  const cap = (flat, hi, z, up) => {
+    const idx = earcut(flat, hi && hi.length ? hi : null, 2);
+    let tot = 0;
+    for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; tot += (flat[2 * b] - flat[2 * a]) * (flat[2 * c + 1] - flat[2 * a + 1]) - (flat[2 * c] - flat[2 * a]) * (flat[2 * b + 1] - flat[2 * a + 1]); }
+    const ccw = tot > 0;
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i]; let b = idx[i + 1], c = idx[i + 2];
+      if (ccw !== up) { const t = b; b = c; c = t; }
+      push(flat[2 * a], flat[2 * a + 1], z, flat[2 * b], flat[2 * b + 1], z, flat[2 * c], flat[2 * c + 1], z);
+    }
+  };
+  const pk = pocket > 0 ? Math.min(pocket, thick) : 0;
   for (const o of outers) {
     const flat = o.p.slice(), hi = [];
     for (const h of o.holes) { hi.push(flat.length / 2); for (const v of h.p) flat.push(v); }
-    const idx = earcut(flat, hi.length ? hi : null, 2);
-    let tot = 0;
-    for (let i = 0; i < idx.length; i += 3) { const a = idx[i], b = idx[i + 1], c = idx[i + 2]; tot += (flat[2 * b] - flat[2 * a]) * (flat[2 * c + 1] - flat[2 * a + 1]) - (flat[2 * c] - flat[2 * a]) * (flat[2 * b + 1] - flat[2 * a + 1]); }
-    const flip = tot < 0;
-    for (let i = 0; i < idx.length; i += 3) {
-      const a = idx[i]; let b = idx[i + 1], c = idx[i + 2];
-      if (flip) { const t = b; b = c; c = t; }
-      push(flat[2 * a], flat[2 * a + 1], thick, flat[2 * b], flat[2 * b + 1], thick, flat[2 * c], flat[2 * c + 1], thick);
-      push(flat[2 * a], flat[2 * a + 1], 0, flat[2 * c], flat[2 * c + 1], 0, flat[2 * b], flat[2 * b + 1], 0);
+    cap(flat, hi, 0, false);                       // bottom (with holes)
+    wall(o.p, thick);
+    if (pk) {
+      cap(o.p.slice(), null, thick, true);          // top: solid
+      for (const h of o.holes) { wall(h.p, pk); cap(h.p.slice(), null, pk, false); } // pocket walls + ceiling facing down
+    } else {
+      cap(flat, hi, thick, true);                   // top (with holes)
+      for (const h of o.holes) wall(h.p, thick);
     }
-    wall(o.p); for (const h of o.holes) wall(h.p);
   }
   return { tris: new Float32Array(T), w: bbx[2] - bbx[0], h: bbx[3] - bbx[1], parts: outers.length, org: [bbx[0], bbx[1]] };
 }
@@ -437,7 +475,7 @@ function addSprue(M, W, H, o) {
 const FONTS=[['Montserrat',800],['Poppins',800],['Archivo',800],['Bebas Neue',400],['Anton',400],['Russo One',400],['Righteous',400],['Bungee',400],['Alfa Slab One',400],['Black Ops One',400],['Orbitron',700],['Audiowide',400],['Fredoka',600],['Rubik Mono One',400],['Playfair Display',800],['Cinzel Decorative',700],['Lobster',400],['Pacifico',400],['Dancing Script',700],['Kaushan Script',400],['Permanent Marker',400],['Caveat',700],['Shrikhand',400],['Bangers',400],['Press Start 2P',400]];
 document.getElementById('gf').href='https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&'+FONTS.filter(f=>f[0]!=='Archivo').map(f=>'family='+f[0].replace(/ /g,'+')+(f[1]!==400?':wght@'+f[1]:'')).join('&')+'&display=swap';
 const $=id=>document.getElementById(id);
-const S={pal:['#f3f1ea','#1d1d1f','#d1293d','#1f66d1'],shape:'rect',bw:90,bh:30,rad:4,baseT:2,baseC:1,brd:1.5,brdC:2,h:0.6,res:0.1,min:0.5,els:[],sel:-1,pick:{t:'base'}};
+const S={pal:['#f3f1ea','#1d1d1f','#d1293d','#1f66d1'],shape:'rect',bw:90,bh:30,rad:4,baseT:2,baseC:1,brd:1.5,brdC:2,h:0.6,res:0.1,min:0.5,pk:'none',pn:2,pd:10,pdep:2,pmar:3,ptdep:0.6,batch:false,names:'',bIdx:0,bEl:null,fit:true,plate:256,els:[],sel:-1,pick:{t:'base'}};
 let uid=1;
 const fmt=(v,d=1)=>(+v).toFixed(d).replace('.',',');
 const nfmt=v=>String(Math.round(v*1000)/1000).replace('.',',');
@@ -495,7 +533,15 @@ function masks(L){if(L._mv===L.ver)return L._m;L._m=[1,2,3,4].map(c=>clusterCanv
 // ---------- geometry of the badge ----------
 const scratch=document.createElement('canvas').getContext('2d');
 const fontStr=(L,px)=>{const f=FONTS[L.font];return f[1]+' '+px+'px "'+f[0]+'"';};
-function elSize(L){if(L.type==='text'){scratch.font=fontStr(L,100);const ls=L.text.split('\n');let w=0;for(const l of ls)w=Math.max(w,scratch.measureText(l).width);return[Math.max(w/100*L.size,L.size*0.3),ls.length*1.15*L.size];}return[L.w,L.w*L.ih/L.iw];}
+const nameList=()=>S.names.split('\n').map(t=>t.trim()).filter(Boolean);
+function batchEl(){const T=S.els.filter(e=>e.type==='text');return T.find(e=>e.id===S.bEl)||T[0]||null;}
+function isBatch(L){return S.batch&&L.type==='text'&&nameList().length&&batchEl()===L;}
+function tx(L){if(isBatch(L)){const n=nameList();return n[((S.bIdx%n.length)+n.length)%n.length].replace(/\s*\/\s*/g,'\n');}return L.text;}
+function rawW(L,t){scratch.font=fontStr(L,100);let w=0;for(const l of t.split('\n'))w=Math.max(w,scratch.measureText(l).width);return w/100;}
+function sz(L){if(!isBatch(L)||!S.fit)return L.size;const t=tx(L),w=rawW(L,t),n=t.split('\n').length;
+  let lo=S.brd+1.2,hi=S.bw-S.brd-1.2;for(const E of S.els){if(E.type!=='img')continue;const r=E.w/2;if(E.x<L.x)lo=Math.max(lo,E.x+r+1.5);else hi=Math.min(hi,E.x-r-1.5);}
+  const maxW=2*Math.min(L.x-lo,hi-L.x),maxH=(S.bh-2*(S.brd+1.2))/(n*1.15);let s2=L.size;if(w>0&&maxW>0)s2=Math.min(s2,maxW/w);return Math.max(1,Math.min(s2,maxH));}
+function elSize(L){if(L.type==='text'){const t=tx(L),z=sz(L);return[Math.max(rawW(L,t)*z,z*0.3),t.split('\n').length*1.15*z];}return[L.w,L.w*L.ih/L.iw];}
 const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
 function baseMask(ppm,W,H){
   if(work.width<W||work.height<H){work.width=Math.max(work.width,W);work.height=Math.max(work.height,H);}
@@ -503,9 +549,23 @@ function baseMask(ppm,W,H){
   if(S.shape==='oval')wctx.ellipse(W/2,H/2,W/2,H/2,0,0,Math.PI*2);
   else{const r=Math.min(S.rad*ppm,W/2,H/2);wctx.moveTo(r,0);wctx.arcTo(W,0,W,H,r);wctx.arcTo(W,H,0,H,r);wctx.arcTo(0,H,0,0,r);wctx.arcTo(0,0,W,0,r);wctx.closePath();}
   wctx.fill();const d=wctx.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)m[i]=d[4*i+3]>127?1:0;return m;}
+// back recess (magnet holes or tape pocket)
+const pkDepth=()=>Math.max(0,Math.min(S.pk==='mag'?S.pdep:S.ptdep,S.baseT-0.6));
+function magCenters(){const n=Math.max(1,Math.round(S.pn)),h=S.bw>=S.bh,out=[];for(let i=0;i<n;i++){const t=(i+0.5)/n;out.push(h?[S.bw*t,S.bh/2]:[S.bw/2,S.bh*t]);}return out;}
+function pocketMask(ppm,W,H,B){
+  if(S.pk==='none'||pkDepth()<=0)return null;
+  if(S.pk==='tape')return erode(B,W,H,S.pmar*ppm);
+  const P=new Uint8Array(W*H),r=(S.pd+0.2)/2*ppm;
+  for(const[cx,cy]of magCenters()){const X=cx*ppm,Y=cy*ppm;for(let y=Math.max(0,Math.floor(Y-r));y<Math.min(H,Math.ceil(Y+r));y++)for(let x=Math.max(0,Math.floor(X-r));x<Math.min(W,Math.ceil(X+r));x++){if((x+0.5-X)**2+(y+0.5-Y)**2<=r*r&&B[y*W+x])P[y*W+x]=1;}}
+  return P;}
+function ghost(k,dpr){
+  if(S.pk==='none')return;octx.save();octx.setLineDash([4*dpr,4*dpr]);octx.lineWidth=1.2*dpr;octx.strokeStyle='rgba(120,120,120,.9)';octx.beginPath();
+  if(S.pk==='mag'){const r=(S.pd+0.2)/2*k;for(const[cx,cy]of magCenters()){octx.moveTo(cx*k+r,cy*k);octx.arc(cx*k,cy*k,r,0,Math.PI*2);}}
+  else{const m=S.pmar*k,W=S.bw*k,H=S.bh*k;if(S.shape==='oval')octx.ellipse(W/2,H/2,Math.max(1,W/2-m),Math.max(1,H/2-m),0,0,Math.PI*2);else{const r=Math.max(0,Math.min(S.rad*k-m,(W-2*m)/2,(H-2*m)/2));octx.roundRect?octx.roundRect(m,m,W-2*m,H-2*m,r):octx.rect(m,m,W-2*m,H-2*m);}}
+  octx.stroke();octx.restore();}
 // paint one element into colour map CM; returns its ink box in px
 function stamp(L,ppm,W,H,CM,B){
-  const[lw,lh]=elSize(L),pad=(L.type==='text'?L.size*0.6:1)+1,c=Math.cos(L.rot*Math.PI/180),s=Math.sin(L.rot*Math.PI/180);
+  const[lw,lh]=elSize(L),pad=(L.type==='text'?sz(L)*0.6:1)+1,c=Math.cos(L.rot*Math.PI/180),s=Math.sin(L.rot*Math.PI/180);
   const hw=(Math.abs(c)*lw+Math.abs(s)*lh)/2+pad,hh=(Math.abs(s)*lw+Math.abs(c)*lh)/2+pad;
   const x0=Math.max(0,Math.floor((L.x-hw)*ppm)),y0=Math.max(0,Math.floor((L.y-hh)*ppm)),x1=Math.min(W,Math.ceil((L.x+hw)*ppm)),y1=Math.min(H,Math.ceil((L.y+hh)*ppm));
   const w=x1-x0,h=y1-y0;if(w<2||h<2)return null;
@@ -514,7 +574,7 @@ function stamp(L,ppm,W,H,CM,B){
   const layers=L.type==='text'?[[L.c,null]]:masks(L).map((cv,i)=>[i+1,cv]).filter(a=>a[1]);
   for(const[col,cv]of layers){
     wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,w,h);wctx.translate(L.x*ppm-x0,L.y*ppm-y0);wctx.rotate(L.rot*Math.PI/180);
-    if(L.type==='text'){wctx.fillStyle='#000';wctx.font=fontStr(L,L.size*ppm);wctx.textAlign='center';wctx.textBaseline='middle';const ls=L.text.split('\n'),lhp=1.15*L.size*ppm;ls.forEach((l,i)=>wctx.fillText(l,0,(i-(ls.length-1)/2)*lhp));}
+    if(L.type==='text'){const z=sz(L);wctx.fillStyle='#000';wctx.font=fontStr(L,z*ppm);wctx.textAlign='center';wctx.textBaseline='middle';const ls=tx(L).split('\n'),lhp=1.15*z*ppm;ls.forEach((l,i)=>wctx.fillText(l,0,(i-(ls.length-1)/2)*lhp));}
     else{const ww=L.w*ppm,hh2=ww*L.ih/L.iw;wctx.imageSmoothingEnabled=true;wctx.imageSmoothingQuality='high';wctx.drawImage(cv,-ww/2,-hh2/2,ww,hh2);}
     wctx.setTransform(1,0,0,1,0,0);
     const d=wctx.getImageData(0,0,w,h).data;
@@ -554,7 +614,7 @@ function dimsOf(L){if(!L||!L._pb)return null;if(L._m2&&L._mk===L._pb.join())retu
 const tintCache=new Map();
 function overlay(){
   const r=board.getBoundingClientRect(),dpr=devicePixelRatio||1;ov.width=Math.round(r.width*dpr);ov.height=Math.round(r.height*dpr);
-  const k=ov.width/S.bw;octx.clearRect(0,0,ov.width,ov.height);
+  const k=ov.width/S.bw;octx.clearRect(0,0,ov.width,ov.height);ghost(k,dpr);
   const L=S.els[S.sel];if(!L)return;
   if(S.pick.t==='el'&&L.type==='img'&&S.pick.cl>=0){
     const key=L.id+':'+L.ver+':'+S.pick.cl;let tc=tintCache.get(key);
@@ -569,7 +629,7 @@ function overlay(){
   octx.fillStyle='#2b59c3';octx.beginPath();octx.roundRect?octx.roundRect(lx,ly,tw,th,11*dpr):octx.rect(lx,ly,tw,th);octx.fill();octx.fillStyle='#fff';octx.textBaseline='middle';octx.fillText(t,lx+7*dpr,ly+th/2+dpr);
 }
 new ResizeObserver(overlay).observe(board);
-function ensureFont(L){if(L.type!=='text')return;const f=fontStr(L,40);if(!document.fonts.check(f,L.text||'A'))document.fonts.load(f,L.text||'Aa').then(schedule,()=>{});}
+function ensureFont(L){if(L.type!=='text')return;const f=fontStr(L,40),t=(L.text||'Aa')+S.names;if(!document.fonts.check(f,t))document.fonts.load(f,t).then(schedule,()=>{});}
 document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',schedule);
 // ---------- colour picking ----------
 function swatches(host,cur,allowNone,onPick){
@@ -607,7 +667,7 @@ function chips(){$('chips').innerHTML=S.els.map((L,i)=>'<span class="chip'+(i===
 const LIM={};
 const rngRow=(k,lab,min,max,step,unit,lo=min,hi=max)=>{LIM[k]=[lo,hi];return '<div class="row"><label for="n_'+k+'">'+lab+(unit?' ('+unit+')':'')+'</label><input data-k="'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+lab+'"><input id="n_'+k+'" data-n="'+k+'" class="num" inputmode="decimal"></div>';};
 function ui(){
-  chips();pickUI();const L=S.els[S.sel],p=$('lp');
+  chips();pickUI();if(typeof btUI==='function')btUI();const L=S.els[S.sel],p=$('lp');
   if(!L){p.innerHTML='<p class="empty">“+ İsim” ya da “+ Logo” ile ekle. Tabana dokunarak taban rengini seçebilirsin.</p>';return;}
   let h='<div class="ph"><h2>'+(L.type==='text'?'İsim':'Logo')+'</h2><button class="x" id="p_x">× Kaldır</button></div>';
   if(L.type==='text'){h+='<textarea id="p_text" aria-label="İsim metni"></textarea><div class="fonts" id="fonts">'+FONTS.map((f,i)=>'<button data-f="'+i+'" title="'+f[0]+'" style="font-family:\''+f[0]+'\';font-weight:'+f[1]+'"></button>').join('')+'</div>'+rngRow('size','Harf boyu',2,40,0.1,'mm',1,200);}
@@ -673,12 +733,40 @@ function meshXML(tris){const vm=new Map(),vs=[],ts=[];const vid=(x,y,z)=>{const 
   return'<mesh><vertices>'+vs.join('')+'</vertices><triangles>'+ts.join('')+'</triangles></mesh>';}
 function build(){
   const ppm=1/S.res,{W,H,B,CM}=compose(ppm),E=window.earcut;
-  const base=buildMesh(B,W,H,ppm,S.baseT,false,E),org=base.org,cols={};
+  const P=pocketMask(ppm,W,H,B),dep=P?pkDepth():0,cols={};
   const addTo=(c,tris,z)=>{if(!tris.length)return;if(z)for(let i=2;i<tris.length;i+=3)tris[i]+=z;(cols[c]=cols[c]||[]).push(tris);};
+  let BM=B;if(P){const safe=erode(B,W,H,1*ppm);BM=new Uint8Array(W*H);for(let i=0;i<W*H;i++)BM[i]=B[i]&&!(P[i]&&safe[i])?1:0;}
+  const base=buildMesh(BM,W,H,ppm,S.baseT,false,E,null,dep),org=base.org;
   addTo(S.baseC,base.tris,0);
   for(let c=1;c<=4;c++){const m=new Uint8Array(W*H);let any=0;for(let i=0;i<W*H;i++)if(CM[i]===c){m[i]=1;any=1;}if(!any)continue;addTo(c,buildMesh(m,W,H,ppm,S.h,false,E,org).tris,S.baseT);}
   const out={};for(const c in cols){const n=cols[c].reduce((a,b)=>a+b.length,0),all=new Float32Array(n);let o=0;for(const t of cols[c]){all.set(t,o);o+=t.length;}out[c]=all;}
   return{cols:out,w:base.w,h:base.h};
+}
+function buildAll(){
+  const n=nameList(),keep=S.bIdx,out=[];
+  if(S.batch&&n.length&&batchEl()){for(let i=0;i<n.length;i++){S.bIdx=i;out.push({name:n[i].replace(/\s*\/\s*/g,' '),r:build()});}S.bIdx=keep;}
+  else{const T=S.els.find(e=>e.type==='text');out.push({name:T?T.text.split('\n')[0]:'Rozet',r:build()});}
+  // grid on the plate
+  const g=4,m=8,P=S.plate,w=out[0].r.w,h=out[0].r.h,cols=Math.max(1,Math.floor((P-2*m+g)/(w+g))),rows=Math.max(1,Math.floor((P-2*m+g)/(h+g)));
+  const usedW=Math.min(out.length,cols)*(w+g)-g,usedH=Math.ceil(out.length/cols)*(h+g)-g,ox=Math.max(m,(P-usedW)/2),oy=Math.max(m,(P-Math.min(usedH,rows*(h+g)-g))/2);
+  const usedRows=Math.min(rows,Math.ceil(out.length/cols));
+  out.forEach((b,i)=>{const c=i%cols,r=Math.floor(i/cols);b.x=ox+c*(w+g);b.y=r<rows?oy+(usedRows-1-r)*(h+g):-(r-rows+1)*(h+g)-g;});
+  return{badges:out,fit:cols*rows,cols,rows};
+}
+const xa=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function make3mfAll(A){
+  let id=1,objs='',items='',cfg='',inst='';
+  A.badges.forEach((b,bi)=>{const ids=Object.keys(b.r.cols).map(Number).sort(),parts=[];
+    for(const c of ids){objs+='<object id="'+id+'" type="model" name="Renk '+c+'">'+meshXML(b.r.cols[c])+'</object>';parts.push([id,c,b.r.cols[c].length/9]);id++;}
+    const top=id++;objs+='<object id="'+top+'" type="model" name="'+xa(b.name)+'"><components>'+parts.map(p=>'<component objectid="'+p[0]+'"/>').join('')+'</components></object>';
+    items+='<item objectid="'+top+'" transform="1 0 0 0 1 0 0 0 1 '+b.x.toFixed(3)+' '+b.y.toFixed(3)+' 0" printable="1"/>';
+    cfg+='<object id="'+top+'"><metadata key="name" value="'+xa(b.name)+'"/><metadata key="extruder" value="'+S.baseC+'"/>'+parts.map(p=>'<part id="'+p[0]+'" subtype="normal_part"><metadata key="name" value="Renk '+p[1]+'"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="'+p[1]+'"/><mesh_stat face_count="'+p[2]+'" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/></part>').join('')+'</object>';
+    inst+='<model_instance><metadata key="object_id" value="'+top+'"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="'+(100+bi)+'"/></model_instance>';});
+  const model='<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="tr-TR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">D2D Rozet Editoru</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">D2D Rozet</metadata><resources>'+objs+'</resources><build>'+items+'</build></model>';
+  const ms='<?xml version="1.0" encoding="UTF-8"?>\n<config>'+cfg+'<plate><metadata key="plater_id" value="1"/><metadata key="plater_name" value=""/><metadata key="locked" value="false"/>'+inst+'</plate></config>';
+  return zip([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="application/octet-stream"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {name:'3D/3dmodel.model',data:model},{name:'Metadata/model_settings.config',data:ms}]);
 }
 function make3mf(r){
   const ids=Object.keys(r.cols).map(Number).sort();let objs='',comps='';
@@ -697,18 +785,42 @@ async function save(name,blob){
 async function run(kind){
   if(!window.earcut){say('Üçgenleme kütüphanesi yüklenemedi; sayfayı yenile.');return;}
   say('Hazırlanıyor…');await new Promise(r=>setTimeout(r,30));await document.fonts.ready;
-  let r;try{r=build();}catch(err){say('Oluşturulamadı: '+(err&&err.message||err));return;}
-  const ids=Object.keys(r.cols);$('s_dim').textContent=Math.round(r.w*10)/10+'×'+Math.round(r.h*10)/10;$('s_col').textContent=ids.sort().join(', ');
-  const stls=ids.map(c=>({name:'rozet-renk-'+c+'.stl',data:toSTL(r.cols[c])}));
-  let blob,name;
-  if(kind==='3mf'){const m=make3mf(r);if(dl){blob=zip([{name:'rozet.3mf',data:new Uint8Array(await m.arrayBuffer())}]);name='rozet-3mf.zip';}else{blob=m;name='rozet.3mf';}}
+  let A;try{A=buildAll();}catch(err){say('Oluşturulamadı: '+(err&&err.message||err));return;}
+  const r=A.badges[0].r,ids=[...new Set(A.badges.flatMap(b=>Object.keys(b.r.cols)))].sort();
+  $('s_dim').textContent=Math.round(r.w*10)/10+'×'+Math.round(r.h*10)/10+(A.badges.length>1?' ×'+A.badges.length:'');$('s_col').textContent=ids.join(', ');
+  const stls=ids.map(c=>{const parts=A.badges.filter(b=>b.r.cols[c]).map(b=>{const t=b.r.cols[c].slice();for(let i=0;i<t.length;i+=3){t[i]+=b.x;t[i+1]+=b.y;}return t;});const n=parts.reduce((a,p)=>a+p.length,0),all=new Float32Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}return{name:'rozet-renk-'+c+'.stl',data:toSTL(all)};});
+  let blob,name;const base=A.badges.length>1?'rozetler':'rozet';
+  if(kind==='3mf'){const m=make3mfAll(A);if(dl){blob=zip([{name:base+'.3mf',data:new Uint8Array(await m.arrayBuffer())}]);name=base+'-3mf.zip';}else{blob=m;name=base+'.3mf';}}
   else{blob=zip(stls);name='rozet-renkler.zip';}
   $('s_kb').textContent=Math.round(blob.size/1024)+' KB';
   await save(name,blob);
-  if(kind==='3mf'&&dl&&/Kaydedildi/.test($('msg').textContent))say('Kaydedildi: rozet-3mf.zip — içindeki rozet.3mf dosyasını Bambu Studio ile aç.');
+  if(kind==='3mf'&&dl&&/Kaydedildi/.test($('msg').textContent))say('Kaydedildi: '+name+' — içindeki 3MF dosyasını Bambu Studio ile aç.');
+  if(A.badges.length>A.fit&&/Kaydedildi|İndirme başlatıldı/.test($('msg').textContent))say($('msg').textContent+' Not: '+(A.badges.length-A.fit)+' rozet tablaya sığmadı, tablanın dışında duruyor; Bambu Studio’da yeni tabla ekleyip oraya taşı.');
 }
 $('go3').onclick=()=>run('3mf');$('goZ').onclick=()=>run('zip');
-palUI();baseUI();addText('Ad Soyad');S.pick={t:'base'};pickUI();
+// pocket controls
+function pkUI(){$('pk').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.pk));$('pkMag').hidden=S.pk!=='mag';$('pkTape').hidden=S.pk!=='tape';
+  const d=S.pk==='mag'?S.pdep:S.ptdep;
+  $('pkHint').textContent=S.pk==='none'?'':S.pk==='mag'?'Tabanın altına '+Math.round(S.pn)+' yuva açılır; çapa 0,2 mm tolerans eklenir. Yuvanın üstünde en az 0,6 mm taban kalır, gerekirse taban kalınlığı otomatik artar. Önizlemede kesikli çizgiyle görünür.':'Tabanın altına kenardan '+nfmt(S.pmar)+' mm içeride '+nfmt(d)+' mm derin çukur açılır; çift taraflı bant içine oturur.';}
+function pkFix(){if(S.pk==='none')return;const d=S.pk==='mag'?S.pdep:S.ptdep;if(S.baseT<d+0.6){S.baseT=Math.round((d+0.8)*10)/10;sync('b_t',S.baseT);}}
+$('pk').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pk=b.dataset.v;pkFix();pkUI();schedule();});
+[['p_n','pn',1,8],['p_d','pd',2,60],['p_dep','pdep',0.2,10],['p_mar','pmar',0.5,40],['p_tdep','ptdep',0.1,5]].forEach(([id,k,lo,hi])=>pair($(id),$(id+'n'),()=>S[k],v=>{S[k]=k==='pn'?Math.round(v):v;pkFix();pkUI();schedule();},lo,hi));
+pkUI();
+// batch controls
+function btUI(){$('btBox').hidden=!S.batch;const T=S.els.filter(e=>e.type==='text'),sel=$('bt_el');
+  sel.innerHTML=T.map(e=>'<option value="'+e.id+'"></option>').join('');[...sel.options].forEach((o,i)=>o.textContent=T[i].text.split('\n')[0]||'İsim');const be=batchEl();if(be)sel.value=be.id;
+  $('bt_plate').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.plate));
+  const n=nameList(),g=4,m=8,cols=Math.max(1,Math.floor((S.plate-2*m+g)/(S.bw+g))),rows=Math.max(1,Math.floor((S.plate-2*m+g)/(S.bh+g))),fit=cols*rows;
+  $('bt_pos').textContent=n.length?((S.bIdx%n.length)+1)+' / '+n.length+' · '+n[S.bIdx%n.length]:'Liste boş';
+  $('bt_info').textContent=!T.length?'Önce “+ İsim” ile bir yazı ekle; listedeki isimler o yazının yerine geçer.':n.length+' rozet · bir tablaya '+fit+' tane sığar ('+cols+' × '+rows+').'+(n.length>fit?' Fazlası tabla dışında kalır.':'');}
+$('bt_on').onchange=e=>{S.batch=e.target.checked;S.bIdx=0;btUI();schedule();};
+$('bt_names').oninput=e=>{S.names=e.target.value;S.bIdx=0;const L=batchEl();if(L)ensureFont(L);btUI();schedule();};
+$('bt_el').onchange=e=>{S.bEl=+e.target.value;btUI();schedule();};
+$('bt_fit').onchange=e=>{S.fit=e.target.checked;schedule();};
+$('bt_plate').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.plate=+b.dataset.v;btUI();});
+$('bt_prev').onclick=()=>{const n=nameList().length;if(n){S.bIdx=(S.bIdx-1+n)%n;btUI();schedule();}};
+$('bt_next').onclick=()=>{const n=nameList().length;if(n){S.bIdx=(S.bIdx+1)%n;btUI();schedule();}};
+palUI();baseUI();addText('Ad Soyad');S.pick={t:'base'};pickUI();btUI();
 }
 </script>
 </body>
